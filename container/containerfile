@@ -22,7 +22,8 @@ WORKDIR ${APP_HOME}
 # Runtime: nginx + supervisor + php85 y sus extensiones (precompiladas por
 # Alpine, sin compilar nada). npm (node) se instala como paquete virtual
 # ".build" solo para compilar el frontend y se purga en la última capa.
-RUN apk add --no-cache \
+RUN apk upgrade --no-cache \
+    && apk add --no-cache \
         curl \
         nginx \
         supervisor \
