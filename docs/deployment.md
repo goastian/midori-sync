@@ -126,6 +126,13 @@ AUTHENTIK_REDIRECT_URI=https://sync.astian.org/auth/callback
 
 Confirm the issuer against `https://accounts.astian.org/application/o/midori-sync/.well-known/openid-configuration` before applying it. Keep the existing confidential client ID and secret on the server. No Authentik client secret belongs in `midori-desktop`.
 
+In Astian's Authentik deployment, the provider for application `midori-sync`
+uses the `midori-sync-provider-invalidation` flow. Its only bound stage is
+`midori-sync-logout-return` at order `0`, a static Redirect Stage targeting
+`https://sync.astian.org/`. Bind this flow only to that provider; it preserves
+the Authentik SSO session and does not require a post-logout redirect URI or a
+back-channel logout URI in the provider settings.
+
 ## Authentik Setup
 
 1. In Authentik Admin, create a new **OAuth2/OpenID Provider**
