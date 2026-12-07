@@ -9,6 +9,7 @@ use App\Support\SecurityLog;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Log;
+use Inertia\Inertia;
 use Laravel\Socialite\Facades\Socialite;
 use Laravel\Socialite\Two\InvalidStateException;
 
@@ -62,7 +63,7 @@ class AuthController extends Controller
         return redirect()->intended('/dashboard');
     }
 
-    public function logout(Request $request)
+    public function logout(Request $request, SyncIdentityService $identity)
     {
         $userId = Auth::id();
         Auth::logout();
@@ -74,6 +75,13 @@ class AuthController extends Controller
             'flow' => 'web',
         ], $request);
 
-        return redirect('/');
+        $issuer = $identity->configuredIssuer();
+        if ($userId === null || $issuer === null
+            || ! preg_match('~/application/o/[A-Za-z0-9_-]+/?$~D', parse_url($issuer, PHP_URL_PATH) ?? '')) {
+            return redirect('/');
+        }
+
+        // Authentik publishes the provider-scoped endpoint beneath its application issuer.
+        return Inertia::location(rtrim($issuer, '/').'/end-session/');
     }
 }

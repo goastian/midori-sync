@@ -134,6 +134,15 @@ Confirm the issuer against `https://accounts.astian.org/application/o/midori-syn
 4. Create an **Application** linked to the provider
 5. (Optional) Configure groups/access control in Authentik
 
+With a per-application issuer, signing out clears the Midori Sync web session and
+opens that provider's Authentik `end-session` endpoint. To return to Midori Sync
+while keeping Authentik SSO active, assign a dedicated **Invalidation Flow** to
+the Midori Sync provider. Bind a **Redirect Stage** with a static target of
+`https://sync.yourdomain.com/`. Do not include a **User Logout Stage**, which
+would terminate the Authentik session. The redirect stage also works for existing
+Midori Sync sessions because it does not require an `id_token_hint`. With a
+shared issuer, sign-out clears the local web session.
+
 ## Reverse Proxy (Production)
 
 For production, put a reverse proxy (Nginx, Caddy, Traefik) in front with HTTPS.
